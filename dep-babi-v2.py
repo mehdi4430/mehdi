@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ارسال کد ورود یک‌بارمصرف (OTP) به شماره موبایل ایرانی: هم پیامک، هم تماس.
 
-سایت‌ها: ۲۲۵ سایت ایرانی (دیجی‌کالا، اسنپ، ترب، شیپور، علی‌بابا، تپسی،
+سایت‌ها: ۲۳۶ سایت ایرانی (دیجی‌کالا، اسنپ، ترب، شیپور، علی‌بابا، تپسی،
 مخابرات من، گپ، نماوا، پاکلین، اکالا، اسنپ‌فود، جاباما، بهترینو، دیوار، لندو،
 فیلم‌نت، بیمه‌بازار، زودکس، اسنپ مارکت، اسنپ دکتر، هوال وکیل، باما، فیدیبو، شب،
 اتاقک، طاقچه، خانومی، ژاکت، کتاب‌راه، موبیت، سیب‌بانک، الوپیک سفیر، دیجی‌پی،
@@ -31,8 +31,8 @@ __VIEWSTATE را از فرم ورود می‌گیرد و بعد شماره را 
 اکتیو کلینرز، تو ایکس، دشوز، سرمایه‌کس، ریحا، رهینو، ام‌پی‌فینکس، موتور برق،
 مسترکالا، کارنامه، پلازا، مال‌تینا، سالام‌بابا، جانبی، سراد، کترینگ، بیمه، پد میرا،
 کارت سبز، عطاری علی‌بابا، قشم‌مینورا، لوکسیرانا، شیوا، وکیل‌جو، دکترساینا، نوبت،
-سیب‌اپ و دکترتو. کانال «تماس» هم برای ترب و دیجی‌کالا اضافه شد (الان ۵ سایت تماس
-دارند: مخابرات من، گپ، تپسی، ترب، دیجی‌کالا).
+سیب‌اپ و دکترتو. کانال «تماس» هم برای ترب، دیجی‌کالا، جاباما و بیمه‌بازار
+اضافه شد (الان ۷ سایت تماس دارند: مخابرات من، گپ، تپسی، ترب، دیجی‌کالا، جاباما، بیمه‌بازار).
 
 اجرا:
     python otp_sender.py                # تعاملی
@@ -292,6 +292,11 @@ SITES = [
                 payload={"credential": {"phoneNumber": "{local}",
                                         "role": "PASSENGER"},
                          "otpOption": "SMS"}),
+            req("POST", "https://tap33.me/api/v2/user",
+                {**JSON, "Origin": "https://app.tapsi.cab",
+                 "Referer": "https://app.tapsi.cab/"},
+                payload={"credential": {"phoneNumber": "{local}",
+                                        "role": "BIKER"}}),
         ],
         "call": [
             req("POST", "https://api.tapsi.ir/api/v2.2/user",
@@ -525,8 +530,17 @@ SITES = [
                 {**JSON, "Origin": "https://bimebazar.com",
                  "Referer": "https://bimebazar.com/"},
                 payload={"username": "{local}", "type": "otp"}),
+            req("POST", "https://bimebazar.com/api/ums/auth/v1/otp/create",
+                {**JSON, "Origin": "https://bimebazar.com",
+                 "Referer": "https://bimebazar.com/"},
+                payload={"phone_number": "{local}"}),
         ],
-        "call": [],
+        "call": [
+            req("POST", "https://bimebazar.com/api/ums/auth/v1/otp/create",
+                {**JSON, "Origin": "https://bimebazar.com",
+                 "Referer": "https://bimebazar.com/"},
+                payload={"phone_number": "{local}", "method": "call"}),
+        ],
     },
     {
         "id": "zoodex",
@@ -1785,6 +1799,13 @@ SITES = [
                 {**JSON, "Origin": "https://dadhesab.ir",
                  "Referer": "https://dadhesab.ir/"},
                 payload={"username": "{local}"}),
+            req("POST", "https://api.dadhesab.ir/user/login",
+                {**JSON, "Origin": "https://dadhesab.ir",
+                 "Referer": "https://dadhesab.ir/"},
+                payload={"username": "{local}",
+                         "deviceInfo": {"userAgent": "{ua}"},
+                         "appVersion": "10.4.5",
+                         "appFlavor": "webapp"}),
         ],
         "call": [],
     },
@@ -3443,6 +3464,188 @@ SITES = [
                                "input": (None, "{local}")}),
                 ]
             },
+        ],
+        "call": [],
+    },
+    {
+        "id": "bikoplus",
+        "name": "بیکوپلاس",
+        "remote": "Bikoplus",
+        "sms": [
+            req("POST", "https://bikoplus.com/account/check-phone-number",
+                {**JSON, "Origin": "https://bikoplus.com",
+                 "Referer": "https://bikoplus.com/"},
+                payload={"phoneNumber": "{local}"}),
+        ],
+        "call": [],
+    },
+    {
+        "id": "snapptrip",
+        "name": "اسنپ‌تریپ",
+        "remote": "SnappTrip",
+        "sms": [
+            req("POST", "https://platform-api.snapptrip.com/profile/auth"
+                "/request-otp",
+                {**JSON, "Origin": "https://www.snapptrip.com",
+                 "Referer": "https://www.snapptrip.com/"},
+                payload={"phoneNumber": "{local}"}),
+        ],
+        "call": [],
+    },
+    {
+        "id": "jajiga",
+        "name": "جاجیگا",
+        "remote": "Jajiga",
+        "sms": [
+            req("POST", "https://api.jajiga.com/api/auth/otp/send",
+                {**JSON, "x-client-type": "browser", "x-front-v": "4.9.1",
+                 "x-lang": "fa",
+                 "Origin": "https://www.jajiga.com",
+                 "Referer": "https://www.jajiga.com/auth"},
+                payload={"mobile": "{local}", "iso2": "IR"}),
+        ],
+        "call": [],
+    },
+    {
+        "id": "payping",
+        "name": "پی‌پینگ",
+        "remote": "PayPing",
+        "sms": [
+            {
+                "seq": [
+                    req("GET", "https://oauth.payping.ir/auth/number",
+                        {"Accept": "text/html"},
+                        extract={
+                            "csrf": 're:id="csrf_token"[^>]*'
+                                    'value="([^"]+)"',
+                        }),
+                    req("POST", "https://oauth.payping.ir/auth/number",
+                        {"Accept": "text/x-component",
+                         "Content-Type": "text/plain;charset=UTF-8",
+                         "next-action":
+                             "4096ea0c13ef799e72bee3571421d4601784b9e91f",
+                         "next-router-state-tree":
+                             "%5B%22%22%2C%7B%22children%22%3A%5B%22(fa)"
+                             "%22%2C%7B%22children%22%3A%5B%22auth%22%2C"
+                             "%7B%22children%22%3A%5B%22number%22%2C%7B"
+                             "%22children%22%3A%5B%22__PAGE__%22%2C%7B"
+                             "%7D%2Cnull%2Cnull%2C0%5D%7D%2Cnull%2Cnull"
+                             "%2C0%5D%7D%2Cnull%2Cnull%2C0%5D%7D%2Cnull"
+                             "%2Cnull%2C0%5D%7D%2Cnull%2Cnull%2C16%5D",
+                         "Origin": "https://oauth.payping.ir",
+                         "Referer":
+                             "https://oauth.payping.ir/auth/number"},
+                        data='[{"phoneNumber":"{local}","csrf_token":'
+                             '"{csrf}"}]'),
+                ]
+            },
+        ],
+        "call": [],
+    },
+    {
+        "id": "elanza",
+        "name": "الانزا",
+        "remote": "Elanza",
+        "sms": [
+            req("POST", "https://api.elanza.com/auth/request",
+                {**JSON, "Origin": "https://elanza.com",
+                 "Referer": "https://elanza.com/"},
+                payload={"contact": "{local}"}),
+        ],
+        "call": [],
+    },
+    {
+        "id": "cactusleather",
+        "name": "چرم کاکتوس",
+        "remote": "CactusLeather",
+        "sms": [
+            req("POST", "https://cactusleather.ir/cpr/registermobile",
+                {**JSON, "X-Requested-With": "XMLHttpRequest",
+                 "Origin": "https://cactusleather.ir",
+                 "Referer": "https://cactusleather.ir/"},
+                payload={
+                    "FullName": "name lastanme", "Mobile": "{local}",
+                    "IsMale": False, "Favorites": [], "Active": 1,
+                    "Addresses": {
+                        "Item": {"Id": 0, "StateId": -1, "State": {},
+                                 "City": {}, "CityId": -1},
+                        "List": [],
+                    },
+                    "IsOnline": False, "Grade": {"Id": 0},
+                    "IsRecover": False, "IsSmsSend": False,
+                    "Description": "",
+                }),
+        ],
+        "call": [],
+    },
+    {
+        "id": "kalatitr",
+        "name": "کالاتی‌تی‌آر",
+        "remote": "Kalatitr",
+        "sms": [
+            req("POST", "https://kalatitr.com/api/auth/otp",
+                {**JSON, "Origin": "https://kalatitr.com",
+                 "Referer": "https://kalatitr.com/"},
+                payload={"mobile": "{local}"}),
+        ],
+        "call": [],
+    },
+    {
+        "id": "neshan",
+        "name": "نشان",
+        "remote": "Neshan",
+        "sms": [
+            req("GET", "https://neshan.org/maps/pwa-api/login/sms/request",
+                {"Accept": "application/json",
+                 "Origin": "https://neshan.org",
+                 "Referer": "https://neshan.org/"},
+                params={"mobileNumber": "{local}", "uuid": "web_{uuid}"}),
+        ],
+        "call": [],
+    },
+    {
+        "id": "dastkhat_isad",
+        "name": "دست‌خط ایساد",
+        "remote": "DastkhatIsad",
+        "sms": [
+            req("POST", "https://dastkhat-isad.ir/api/v1/user/store",
+                {**JSON, "Origin": "https://dastkhat-isad.ir",
+                 "Referer": "https://dastkhat-isad.ir/"},
+                payload={"mobile": "{intl}", "countryCode": 98,
+                         "device_os": 2}),
+        ],
+        "call": [],
+    },
+    {
+        "id": "ayantech",
+        "name": "آیتک",
+        "remote": "Ayantech",
+        "sms": [
+            req("POST", "https://application2.billingsystem.ayantech.ir"
+                "/WebServices/Core.svc/requestActivationCode",
+                {**JSON, "Origin": "https://ayantech.ir",
+                 "Referer": "https://ayantech.ir/"},
+                payload={"Parameters": {
+                    "ApplicationType": "Web",
+                    "ApplicationUniqueToken": None,
+                    "ApplicationVersion": "1.0.0",
+                    "MobileNumber": "{intl}",
+                }}),
+        ],
+        "call": [],
+    },
+    {
+        "id": "olgoo",
+        "name": "الگو",
+        "remote": "Olgoo",
+        "sms": [
+            req("POST", "https://www.olgoobooks.ir/login/",
+                {**FORM, "Origin": "https://www.olgoobooks.ir",
+                 "Referer": "https://www.olgoobooks.ir/login/"},
+                data={"username": "{local}", "password": "",
+                      "remember_me": "1",
+                      "submit_loginWithOneTimePassword":
+                          "ورود با رمز یکبار مصرف"}),
         ],
         "call": [],
     },
